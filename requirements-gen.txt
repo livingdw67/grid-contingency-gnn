@@ -1,0 +1,8 @@
+# Data generation (AC optimal power flow + contingency power flows). Pure Python apart from numpy/scipy.
+pandapower==3.5.6
+deepdiff==8.5.0          # 9.x pulls in cachebox, a compiled extension Windows Smart App Control blocks
+matpowercaseframes==2.1.1
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+networkx>=3.3

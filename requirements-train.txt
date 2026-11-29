@@ -1,0 +1,12 @@
+# Training environment (WSL or Databricks). Install torch first from the right index:
+#   GPU (RTX 50-series): pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   CPU:                 pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch_geometric>=2.6
+numpy>=2.0
+pandas>=2.2
+networkx>=3.3
+scikit-learn>=1.5
+xgboost==3.2.0
+optuna==4.9.0
+mlflow-skinny>=3.0
+pytest>=8

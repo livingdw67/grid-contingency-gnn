@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# generated data (rebuild with: python -m gridgnn.generate)
+data/gen/
+data/smoke/
+data/gen_log.txt
+
+# per-run artifacts; summaries (run.json, RESULTS.md, test_metrics.json) are kept
+results/runs/*/predictions.npz
+results/runs/*/model.pt
+results/runs/*/model.json
+mlruns/
+results/smoke/
+results/*log*.txt
+results/*.db
