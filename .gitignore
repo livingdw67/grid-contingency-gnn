@@ -17,3 +17,5 @@ mlruns/
 results/smoke/
 results/*log*.txt
 results/*.db
+results/lab/runs/*_preds.npz
+results/lab/*.db

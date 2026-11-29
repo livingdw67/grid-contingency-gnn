@@ -40,10 +40,12 @@ def val_mae(model, gt, cases, true_post: np.ndarray) -> float:
 
 
 def train(cfg: GNNConfig, gt: GridTensors, train_cases: np.ndarray, val_cases: np.ndarray,
-          val_true: np.ndarray, trial=None, patience: int = 12, log=print, time_limit_s: float | None = None):
-    """Train with AdamW + cosine schedule; keep the epoch with the lowest validation MAE.
+          val_true: np.ndarray, trial=None, patience: int = 12, log=print, time_limit_s: float | None = None,
+          select_best: bool = True):
+    """Train with AdamW + one-cycle schedule; keep the epoch with the lowest validation MAE.
 
-    `trial` (Optuna) gets the validation MAE each epoch and may prune.
+    `trial` (Optuna) gets the validation MAE each epoch and may prune. select_best=False keeps the final
+    epoch instead (the lab's cross-validation, where validation cases are the scored ones).
     """
     set_seed(cfg.seed)
     model = build_model(cfg, gt).to(gt.device)
@@ -77,7 +79,9 @@ def train(cfg: GNNConfig, gt: GridTensors, train_cases: np.ndarray, val_cases: n
         v = val_mae(model, gt, val_cases, val_true)
         history.append({"epoch": epoch, "train_loss": tot / n, "val_mae": v, "seconds": time.time() - t0})
         if v < best:
-            best, best_state, best_epoch = v, copy.deepcopy(model.state_dict()), epoch
+            best, best_epoch = v, epoch
+            if select_best:
+                best_state = copy.deepcopy(model.state_dict())
         log(f"  epoch {epoch:3d}  train {tot / n:.5f}  val MAE {v:.3f}  best {best:.3f}@{best_epoch}  "
             f"{time.time() - t0:.0f}s")
         if trial is not None:
@@ -89,6 +93,7 @@ def train(cfg: GNNConfig, gt: GridTensors, train_cases: np.ndarray, val_cases: n
             break
         if time_limit_s and time.time() - t0 > time_limit_s:
             break
-    model.load_state_dict(best_state)
+    if select_best:
+        model.load_state_dict(best_state)
     return model, {"best_val_mae": best, "best_epoch": best_epoch, "history": history,
                    "seconds": time.time() - t0}

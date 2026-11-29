@@ -119,6 +119,38 @@ topology better than XGBoost with careful graph features, and the advantage grow
 further from training (seen < unseen single < double outages). For outages already in the training set,
 the simpler model is as good or better.
 
+## GNN Lab (Streamlit app)
+
+An app for learning what each GNN design choice does: pick the graph approach, the layer type, the DC
+input, depth, width, attention heads, aggregation, virtual node and training settings, and see how the
+model does on outages it never trained on, against XGBoost and DC power flow.
+
+- **Build a model:** the controls, with Optuna's best and suggested ranges marked in violet on the
+  sliders (as in the park-crowd-forecast Model Lab). Results, learning curves per fold, the seen-vs-unseen
+  gap, and a paired bootstrap verdict against the lab default, XGBoost or DC change. A configuration
+  nobody has trained yet can be trained from the page when PyTorch is available.
+- **What matters:** a full factorial (graph approach x layer type x DC input, 24 cells): main effects and
+  interactions, with intervals from resampling outages.
+- **Look inside a case:** the 118-bus grid drawn as a network, branches coloured by loading change (AC
+  truth, your model, DC estimate, or your model's error), overloads ringed.
+- **Optuna study:** two-objective trials (MAE, F2), the Pareto front, accuracy against training time,
+  parameter importance; any trial opens in Build a model.
+- **How the data is split:** the main study's split and the lab's folds, and why plain k-fold would
+  flatter every model.
+
+The lab never touches the test sets. It runs 3-fold cross-validation grouped two ways (by outage and by
+load scenario) on the 45 validation scenarios x 151 development outages (6,795 cases), with a fixed
+epoch count and a fixed 100% overload threshold, so nothing is chosen on the scored cases. Every outage
+is scored as unseen once. Lab models train on about 3,000 cases a fold, so their errors run higher than
+the main study's; the lab is for comparing designs with each other. Everything in it is exploratory.
+
+```bash
+python scripts/lab_grid.py folds        # deal the folds (results/lab/folds.json, committed)
+python scripts/lab_grid.py refs         # no change, DC change, XGBoost on the same folds
+python scripts/lab_grid.py grid         # the 24-cell factorial (resumable)
+python scripts/lab_optuna.py --trials 20
+streamlit run app/streamlit_app.py      # needs torch only for "Train it now"
+```
 ## Limitations
 
 - One synthetic grid, steady state only (no dynamics, protection or remedial actions).
