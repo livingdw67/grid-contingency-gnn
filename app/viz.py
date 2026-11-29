@@ -137,15 +137,21 @@ def optuna_scatter(df: pd.DataFrame, x: str, x_title: str, y: str, y_title: str,
     return style(alt.layer(*layers), height=300)
 
 
+SETTING_LABELS = {"dropout": "Dropout", "conv": "Layer type", "hidden": "Width", "layers": "Depth",
+                  "hot_weight": "Near-limit weight", "lr": "Learning rate", "graph": "Graph approach",
+                  "huber_delta": "Huber delta", "virtual_node": "Virtual node", "heads": "Attention heads",
+                  "aggr": "Aggregation"}
+
+
 def importance(imp: dict):
-    df = pd.DataFrame({"setting": list(imp), "importance": list(imp.values())})
+    df = pd.DataFrame({"setting": [SETTING_LABELS.get(k, k) for k in imp], "importance": list(imp.values())})
     base = alt.Chart(df).encode(
-        y=alt.Y("setting:N", sort="-x", title=None, axis=alt.Axis(ticks=False, domain=False)),
+        y=alt.Y("setting:N", sort="-x", title=None, axis=alt.Axis(ticks=False, domain=False, labelOverlap=False)),
         x=alt.X("importance:Q", title="Share of the error variation explained (fANOVA)", axis=alt.Axis(format="%")),
         tooltip=[alt.Tooltip("setting:N", title="Setting"), alt.Tooltip("importance:Q", title="Importance", format=".0%")])
     bars = base.mark_bar(height=14, cornerRadiusEnd=4, color=VIOLET)
     text = base.mark_text(align="left", dx=6, fontSize=12, color=SUBTEXT).encode(text=alt.Text("importance:Q", format=".0%"))
-    return style(alt.layer(bars, text), height=26 * len(df) + 10)
+    return style(alt.layer(bars, text), height=alt.Step(28))
 
 
 def fold_map(df: pd.DataFrame):
