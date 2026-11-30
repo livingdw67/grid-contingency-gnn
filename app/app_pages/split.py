@@ -20,9 +20,10 @@ labels = {"train": "Training", "val": "Validation (tuning, model choice)", "val_
           "test_C_double_outages": "Test C: double outages"}
 for sid, name in enumerate(SET_NAMES):
     c = ds.cases(sid)
-    rows.append({"Set": labels[name], "Cases": len(c), "Outages": len(np.unique(ds["case_out1"][c])),
+    rows.append({"Set": labels[name], "Cases": len(c), "Outages (distinct)": len(set(ds.outages(c))),
                  "Load scenarios": len(np.unique(ds["case_scenario"][c]))})
 st.dataframe(pd.DataFrame(rows), hide_index=True)
+st.caption("For test C, each outage is a pair of branches out at the same time.")
 st.markdown("""
 - **Outages** that don't split the grid into islands (177) were dealt 124 / 27 / 26 into train / validation / test.
   Test B's 26 outages never appear in training or validation.

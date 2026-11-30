@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,9 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from gridgnn import lab  # noqa: E402
-from gridgnn.data import Dataset  # noqa: E402
+from gridgnn.data import DEFAULT_FILE, Dataset  # noqa: E402
 
 RUNS = lab.LAB_DIR / "runs"
+APP_DATA = ROOT / "app" / "data"   # slim bundle for the deployed app (scripts/build_app_data.py)
+# The deployed app has neither the full dataset nor PyTorch. GNN_LAB_SLIM=1 simulates that locally.
+SLIM = bool(os.environ.get("GNN_LAB_SLIM")) or not DEFAULT_FILE.exists()
 
 GRAPH_LABELS = {"homo": "Homogeneous", "hetero": "Heterogeneous"}
 GRAPH_HELP = {
@@ -52,7 +56,7 @@ DEFAULT_KEY = lab.config_key(lab.LAB_DEFAULT)
 
 @st.cache_resource
 def dataset() -> Dataset:
-    return Dataset.load()
+    return Dataset.load(APP_DATA / "lab_data.npz" if SLIM else DEFAULT_FILE)
 
 
 @st.cache_data
@@ -145,6 +149,8 @@ def curves(r: dict) -> pd.DataFrame:
 # ---------------------------------------------------------------- live training (needs torch: run in WSL)
 
 def can_train() -> bool:
+    if SLIM:
+        return False
     try:
         import torch  # noqa: F401
         import torch_geometric  # noqa: F401
@@ -170,8 +176,10 @@ def train_now(cfg: dict, log) -> dict:
 @st.cache_resource
 def layout() -> dict:
     """Bus positions: Kamada-Kawai on the bus graph (deterministic), scaled to [0, 1]."""
-    import networkx as nx
     ds = dataset()
+    if "bus_x" in ds.a:          # precomputed in the slim bundle (no scipy needed)
+        return {"x": ds["bus_x"], "y": ds["bus_y"]}
+    import networkx as nx
     g = nx.Graph()
     g.add_nodes_from(range(ds.n_bus))
     g.add_edges_from(zip(ds["br_from"].tolist(), ds["br_to"].tolist()))
@@ -184,6 +192,8 @@ def layout() -> dict:
 @st.cache_data(max_entries=16)
 def predictions(key: str) -> dict | None:
     p = RUNS / f"{key}_preds.npz"
+    if not p.exists():
+        p = APP_DATA / "preds" / f"{key}_preds.npz"
     if not p.exists():
         return None
     with np.load(p) as z:

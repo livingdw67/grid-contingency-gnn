@@ -48,6 +48,9 @@ def load_optuna():
 if "lab_graph" not in st.session_state:
     reset()
 
+st.caption("**The task:** when a transmission line or transformer trips, predict the loading of every other "
+           "branch and flag the ones pushed past their rating. The models are graph neural networks (PyTorch "
+           "Geometric) on the IEEE 118-bus test grid.")
 st.caption("Change how the GNN sees the grid and how it's built, then see how it does on outages it never "
            "trained on. Every model is scored by 3-fold cross-validation on 6,795 development cases (151 "
            "outages x 45 load scenarios); the 26 test outages are never used here. Lab models are small (3,000 "
@@ -138,8 +141,8 @@ if res is None:
                 status.update(label="Done", state="complete")
             st.rerun()
     else:
-        st.info("This combination hasn't been trained, and this copy of the app can't train (no PyTorch). Pick "
-                "one of the closest computed models below.", icon=":material/info:")
+        st.info("This combination isn't in the precomputed set, and the online app can't train models. The closest "
+                "ones that are computed are below: set the controls to one of them.", icon=":material/info:")
     rows = [{"Settings that differ": d, "Configuration": ld.describe(r["config"]),
              "Unseen MAE": r["unseen"]["mae"], "F2": r["unseen"]["f2"]} for d, r in ld.nearest(cfg)]
     st.dataframe(pd.DataFrame(rows), hide_index=True,

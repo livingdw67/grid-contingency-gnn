@@ -170,7 +170,7 @@ def fold_map(df: pd.DataFrame):
             .configure_axis(labelColor=SUBTEXT, titleColor=SUBTEXT, domain=False, ticks=False, labelFontSize=12,
                             titleFontSize=12, titleFontWeight="normal")
             .configure_header(labelColor=TEXT, labelFontSize=13)
-            .configure_legend(labelColor=SUBTEXT, orient="top", labelFontSize=12)
+            .configure_legend(labelColor=SUBTEXT, orient="top", labelFontSize=12, labelLimit=320)
             .properties(background=SURFACE))
 
 
