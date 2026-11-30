@@ -9,6 +9,9 @@ It is the follow-up to [cmapss-predictive-maintenance](https://github.com/living
 where a GNN on a fixed sensor graph tied XGBoost. The hypothesis there was that a GNN pays off when the
 graph changes. Here every outage changes the graph.
 
+**Try it:** [grid-gnn.streamlit.app](https://grid-gnn.streamlit.app), the GNN Lab: change the graph approach and
+architecture and see how each model does on outages it never trained on.
+
 **Result:** with DC power flow as an input, the GNN cut XGBoost's error by 41% on double outages it
 never trained on (significant on every seed) and by 21% on unseen single outages (borderline); XGBoost
 was slightly better on outages it had already seen. See [Results](#results).
@@ -121,7 +124,7 @@ the simpler model is as good or better.
 
 ## GNN Lab (Streamlit app)
 
-An app for learning what each GNN design choice does: pick the graph approach, the layer type, the DC
+Live at [grid-gnn.streamlit.app](https://grid-gnn.streamlit.app). An app for learning what each GNN design choice does: pick the graph approach, the layer type, the DC
 input, depth, width, attention heads, aggregation, virtual node and training settings, and see how the
 model does on outages it never trained on, against XGBoost and DC power flow.
 
